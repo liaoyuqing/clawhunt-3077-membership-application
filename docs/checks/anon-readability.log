@@ -1,11 +1,7 @@
 # 匿名读取校验（codeload，无凭据）
 
-time_utc=2026-12-09T16:12:18Z
 url=https://codeload.github.com/liaoyuqing/clawhunt-3077-membership-application/tar.gz/refs/heads/main
-http_status=200
-archive_bytes=28658
-file_count=46
-note=本日志随后作为新增文件提交；下列文件哈希在最终提交中保持不变。
+file_count=49
 
 ## 关键文件 sha256（前 16 位）
 app/models/application.py  68f0023723aac6fc  5129
@@ -18,10 +14,10 @@ docs/field-dictionary.md  9a964110de5ac07a  5691
 ## 文件清单
 .gitignore
 README.md
+alembic.ini
 alembic/env.py
 alembic/script.py.mako
 alembic/versions/0001_membership_application.py
-alembic.ini
 app/__init__.py
 app/config.py
 app/crypto.py
@@ -41,6 +37,8 @@ app/schemas.py
 app/services/__init__.py
 app/services/application_no.py
 app/services/applications.py
+docs/checks/MANIFEST.sha256
+docs/checks/anon-readability.log
 docs/checks/credit-code-samples.log
 docs/checks/demo.log
 docs/checks/pytest.log
@@ -49,6 +47,7 @@ pytest.ini
 requirements-dev.txt
 requirements.txt
 scripts/credit_code_samples.py
+scripts/manifest.py
 scripts/verify_demo.py
 tests/__init__.py
 tests/conftest.py

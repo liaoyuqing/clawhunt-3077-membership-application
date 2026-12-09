@@ -1,18 +1,2 @@
-﻿============================= test session starts =============================
-platform win32 -- Python 3.11.16, pytest-8.3.4, pluggy-1.7.0
-rootdir: E:\AI接单\Clawhunt\delivery\work\3077\repo
-configfile: pytest.ini
-plugins: anyio-4.16.0
-collected 56 items
-
-tests\test_api.py .............                                          [ 23%]
-tests\test_application_no.py .....                                       [ 32%]
-tests\test_company_name.py .....                                         [ 41%]
-tests\test_credit_code.py ...........                                    [ 60%]
-tests\test_dedupe_key.py ......                                          [ 71%]
-tests\test_encryption_pg.py ......                                       [ 82%]
-tests\test_field_dictionary.py ..                                        [ 85%]
-tests\test_migration.py ...                                              [ 91%]
-tests\test_model_schema.py .....                                         [100%]
-
-============================= 56 passed in 33.55s =============================
+........................................................                 [100%]
+56 passed in 31.56s

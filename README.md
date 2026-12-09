@@ -57,7 +57,7 @@ tests/                   pytest 用例
 python -m venv .venv
 . .venv/bin/activate            # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-export MEMBERSHIP_DATABASE_URL='postgresql+psycopg://user:pass@127.0.0.1:5432/membership'
+export MEMBERSHIP_DATABASE_URL='postgresql+psycopg://user:pass@<host>:5432/membership'
 export MEMBERSHIP_FIELD_KEY="$(python -c 'from cryptography.fernet import Fernet;print(Fernet.generate_key().decode())')"
 export MEMBERSHIP_HASH_KEY="$(python -c 'import secrets;print(secrets.token_hex(32))')"
 alembic upgrade head
@@ -69,13 +69,13 @@ alembic upgrade head
 ## 5. 启动与调用
 
 ```bash
-uvicorn app.main:app --host 127.0.0.1 --port 8000
+uvicorn app.main:app --host <bind-host> --port 8000
 ```
 
 租户信息通过请求头传入（网关统一注入）：
 
 ```bash
-curl -s -X POST http://127.0.0.1:8000/api/v1/membership/applications \
+curl -s -X POST http://<host>:8000/api/v1/membership/applications \
   -H 'Content-Type: application/json' \
   -H 'X-Org-Id: 11111111-1111-4111-8111-111111111111' \
   -H 'X-Site-Id: 22222222-2222-4222-8222-222222222222' \
@@ -102,7 +102,7 @@ curl -s -X POST http://127.0.0.1:8000/api/v1/membership/applications \
 `clawhunt_3077_mig` 两个 schema：
 
 ```bash
-export MEMBERSHIP_DATABASE_URL='postgresql+psycopg://user:pass@127.0.0.1:5432/membership'
+export MEMBERSHIP_DATABASE_URL='postgresql+psycopg://user:pass@<host>:5432/membership'
 pytest -q
 ```
 
@@ -116,3 +116,12 @@ pytest -q
 - `mobile_hash` 为带密钥的 HMAC，不能离线彩虹表还原；同一号码在同一密钥下稳定，
   因此可以安全地用于去重。
 - 服务日志与响应不输出明文手机号、微信号与数据库连接串。
+
+## 8. 完整性核对
+
+`docs/checks/MANIFEST.sha256` 记录除清单与脚本自身外每个文件的 sha256：
+
+```bash
+python scripts/manifest.py          # 校验，输出 manifest_ok files=47
+python scripts/manifest.py --write  # 内容变更后重新生成
+```

@@ -1,7 +1,7 @@
 # 匿名读取校验（codeload，无凭据）
 
 url=https://codeload.github.com/liaoyuqing/clawhunt-3077-membership-application/tar.gz/refs/heads/main
-file_count=52
+file_count=57
 
 ## 关键文件 sha256（前 16 位）
 app/models/application.py  a34f7f3e21f10dc6  5155
@@ -12,6 +12,7 @@ app/domain/dedupe.py  d01949d51c779d43  1209
 docs/field-dictionary.md  4ab7c61a713f1753  5900
 
 ## 文件清单
+.env.example
 .gitattributes
 .gitignore
 README.md
@@ -40,13 +41,17 @@ app/services/application_no.py
 app/services/applications.py
 docs/checks/MANIFEST.sha256
 docs/checks/anon-readability.log
+docs/checks/credit-code-crosscheck.log
 docs/checks/credit-code-samples.log
 docs/checks/demo.log
+docs/checks/pytest-clean.log
 docs/checks/pytest.log
 docs/field-dictionary.md
 pytest.ini
 requirements-dev.txt
 requirements.txt
+scripts/credit_code_check.mjs
+scripts/credit_code_check.py
 scripts/credit_code_samples.py
 scripts/manifest.py
 scripts/rotate_keys.py

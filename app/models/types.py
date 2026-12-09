@@ -17,8 +17,9 @@ class EncryptedText(TypeDecorator):
     being accepted as valid data. The prefix lives inside the ciphertext: the
     stored value is still a plain Fernet token and leaks no column semantics.
 
-    Reading or writing without a configured field key raises immediately, so a
-    misconfigured deployment cannot silently store plaintext.
+    Failures never fall back to plaintext: a failed bind raises, and a load that
+    does not look like a Fernet token (or cannot be decrypted) raises. The
+    database therefore only ever holds ciphertext once this type is used.
     """
 
     impl = Text
@@ -35,12 +36,20 @@ class EncryptedText(TypeDecorator):
             return None
         if not isinstance(value, str):
             raise TypeError("encrypted field expects str")
-        return get_field_cipher().encrypt(f"{self.purpose}:{value}")
+        token = get_field_cipher().encrypt(f"{self.purpose}:{value}")
+        if not token.startswith("gAAAAA"):
+            raise ValueError("cipher produced a value that is not a Fernet token")
+        return token
 
     def process_result_value(self, value, dialect):  # noqa: ANN001
         if value is None:
             return None
-        payload = get_field_cipher().decrypt(value)
+        if not isinstance(value, str) or not value.startswith("gAAAAA"):
+            raise ValueError("refusing to load a value that is not a Fernet token")
+        try:
+            payload = get_field_cipher().decrypt(value)
+        except Exception as error:  # noqa: BLE001
+            raise ValueError("stored ciphertext cannot be decrypted") from error
         prefix = f"{self.purpose}:"
         if not payload.startswith(prefix):
             raise ValueError(

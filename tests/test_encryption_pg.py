@@ -6,6 +6,7 @@ import re
 
 import pytest
 from sqlalchemy import select, text
+from sqlalchemy.exc import StatementError
 
 from app.crypto import get_field_cipher, hash_mobile
 from app.models.application import MembershipApplication
@@ -51,6 +52,37 @@ def test_ciphertext_cannot_be_swapped_between_columns(session) -> None:
     session.expire_all()
     with pytest.raises(ValueError, match="bound to a different column"):
         session.execute(select(MembershipApplication.mobile)).scalars().all()
+
+
+def test_plaintext_written_directly_is_refused_on_load(session) -> None:
+    application = _submit(session)
+    session.execute(
+        text("UPDATE membership_application SET mobile = '13800138000' WHERE id = :id"),
+        {"id": application.id},
+    )
+    session.expire_all()
+    with pytest.raises(ValueError, match="not a Fernet token"):
+        session.execute(
+            select(MembershipApplication.mobile).where(
+                MembershipApplication.id == application.id
+            )
+        ).scalars().all()
+
+
+def test_failed_bind_never_stores_plaintext(session) -> None:
+    application = _submit(session)
+    loaded = session.get(MembershipApplication, application.id)
+    loaded.mobile = 13800138000  # type: ignore[assignment]
+    with pytest.raises(StatementError) as failure:
+        session.commit()
+    assert isinstance(failure.value.orig, TypeError)
+    session.rollback()
+    raw = session.execute(
+        text("SELECT mobile FROM membership_application WHERE id = :id"),
+        {"id": application.id},
+    ).scalar_one()
+    assert raw.startswith("gAAAAA")
+    assert "13800138000" not in raw
 
 
 def test_mobile_hash_is_a_keyed_digest(session) -> None:

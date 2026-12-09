@@ -1,7 +1,7 @@
 # 匿名读取校验（codeload，无凭据）
 
 url=https://codeload.github.com/liaoyuqing/clawhunt-3077-membership-application/tar.gz/refs/heads/main
-file_count=49
+file_count=50
 
 ## 关键文件 sha256（前 16 位）
 app/models/application.py  68f0023723aac6fc  5129
@@ -12,6 +12,7 @@ app/domain/dedupe.py  d01949d51c779d43  1209
 docs/field-dictionary.md  9a964110de5ac07a  5691
 
 ## 文件清单
+.gitattributes
 .gitignore
 README.md
 alembic.ini

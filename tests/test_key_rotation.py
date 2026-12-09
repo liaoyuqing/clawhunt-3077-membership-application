@@ -8,11 +8,14 @@ import pytest
 from cryptography.fernet import Fernet
 
 from app.crypto import (
+    CipherNotConfigured,
     DecryptionError,
     configure_security,
     decrypt_field,
     encrypt_field,
+    get_field_cipher,
     hash_mobile,
+    reset_security,
 )
 
 
@@ -44,3 +47,12 @@ def test_hash_is_versioned_and_normalises_the_number_first() -> None:
     assert len(digest) == 67
     assert digest == hash_mobile("+86 138-0013-8000")
     assert digest != hash_mobile("13900139000")
+
+
+def test_unconfigured_security_is_rejected() -> None:
+    reset_security()
+    with pytest.raises(CipherNotConfigured):
+        get_field_cipher()
+    with pytest.raises(CipherNotConfigured):
+        hash_mobile("13800138000")
+

@@ -26,8 +26,10 @@ if not DATABASE_URL:
     )
 
 # Throw-away keys for this test run only; never reused outside pytest.
-os.environ["MEMBERSHIP_FIELD_KEY"] = Fernet.generate_key().decode("ascii")
-os.environ["MEMBERSHIP_HASH_KEY"] = uuid.uuid4().hex + uuid.uuid4().hex
+# setdefault keeps a caller-supplied ring and lets a bare checkout run the
+# suite with only MEMBERSHIP_DATABASE_URL set.
+os.environ.setdefault("MEMBERSHIP_FIELD_KEY", Fernet.generate_key().decode("ascii"))
+os.environ.setdefault("MEMBERSHIP_HASH_KEY", uuid.uuid4().hex + uuid.uuid4().hex)
 os.environ["MEMBERSHIP_DB_SCHEMA"] = TEST_SCHEMA
 
 os.environ.setdefault("MEMBERSHIP_DB_ECHO", "0")

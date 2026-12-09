@@ -22,6 +22,7 @@
 | `MEMBERSHIP_DB_ECHO` | 否 | 设为 `1` 打印 SQL |
 
 密钥只从环境变量读取，代码中没有任何默认密钥；缺少变量时启动即抛 `ConfigurationError`。
+仓库带一份 `.env.example`（不含真实值），复制为 `.env` 后填写即可；pytest 不需要密钥变量，缺失时自动生成一次性测试密钥。
 
 ## 3. 目录
 

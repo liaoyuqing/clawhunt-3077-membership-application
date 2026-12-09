@@ -111,10 +111,13 @@ pytest -q
 
 ## 7. 安全说明
 
-- `mobile` 与 `wechat_id` 在 ORM 写入时加密，读取时解密；直接用 SQL 查原始列只能看到
-  Fernet token（以 `gAAAAA` 开头），无法反查明文。
-- `mobile_hash` 为带密钥的 HMAC，不能离线彩虹表还原；同一号码在同一密钥下稳定，
-  因此可以安全地用于去重。
+- `mobile` 与 `wechat_id` 在 ORM 写入时加密，读取时解密；原始列只有 Fernet token
+  （以 `gAAAAA` 开头），看不到明文。
+- 密文与列绑定：加密前把 `mobile:` / `wechat_id:` 前缀写入明文，解密时校验。把一列
+  的 token 复制到另一列会被拒绝（`ValueError`），防止跨列挪用。
+- `mobile_hash` 为独立密钥的 HMAC-SHA256，未持有密钥时无法离线预计算；同一号码稳定，
+  可用于去重。若摘要密钥泄露，手机号空间（约 1.3e9）可被穷举，处置是立即轮换并整列
+  重建——这是为稳定去重接受的代价。
 - 服务日志与响应不输出明文手机号、微信号与数据库连接串。
 
 ## 8. 完整性核对
@@ -122,6 +125,6 @@ pytest -q
 `docs/checks/MANIFEST.sha256` 记录除清单与脚本自身外每个文件的 sha256：
 
 ```bash
-python scripts/manifest.py          # 校验，输出 manifest_ok files=47
+python scripts/manifest.py          # 校验，输出 manifest_ok files=49
 python scripts/manifest.py --write  # 内容变更后重新生成
 ```

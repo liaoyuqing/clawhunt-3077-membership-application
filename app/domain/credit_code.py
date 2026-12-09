@@ -38,11 +38,8 @@ def check_digit(first17: str) -> str:
     total = 0
     for char, weight in zip(first17, CREDIT_CODE_WEIGHTS):
         total += CREDIT_CODE_CHARSET.index(char) * weight
-    remainder = total % 31
-    value = 31 - remainder
-    if value == 31:
-        value = 0
-    return CREDIT_CODE_CHARSET[value]
+    # (31 - r) % 31 keeps the index inside the alphabet when r == 0.
+    return CREDIT_CODE_CHARSET[(31 - total % 31) % 31]
 
 
 def validate_credit_code(raw: Optional[str]) -> Optional[str]:

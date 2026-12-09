@@ -35,9 +35,10 @@ import logging  # noqa: E402
 
 from alembic import command  # noqa: E402
 from alembic.config import Config  # noqa: E402
-from sqlalchemy import create_engine, text  # noqa: E402
+from sqlalchemy import create_engine, select, text  # noqa: E402
 
-from app.crypto import configure_security, get_field_cipher  # noqa: E402
+from app.crypto import configure_security  # noqa: E402
+from app.models.application import MembershipApplication  # noqa: E402
 from app.schemas import ApplicationCreate, mask_mobile  # noqa: E402
 from app.services.applications import (  # noqa: E402
     MembershipApplicationService,
@@ -123,14 +124,38 @@ def main() -> int:
                 text("SELECT mobile, wechat_id FROM membership_application ORDER BY created_at")
             ).all()
             token = raw[0].mobile
-            cipher = get_field_cipher()
+            plain_mobile = session.execute(
+                select(MembershipApplication.mobile).order_by(MembershipApplication.created_at)
+            ).scalars().first()
+            plain_wechat = session.execute(
+                select(MembershipApplication.wechat_id)
+                .where(MembershipApplication.wechat_id.is_not(None))
+                .order_by(MembershipApplication.created_at)
+            ).scalars().first()
             print(f"raw_mobile_prefix={token[:6]} raw_mobile_len={len(token)}")
             print(f"plaintext_visible_in_column={'13800138000' in token}")
-            print(f"decrypted_mobile={cipher.decrypt(token)}")
-            print(f"decrypted_wechat={cipher.decrypt(raw[0].wechat_id)}")
-            print(f"masked_mobile={mask_mobile(cipher.decrypt(token))}")
+            print(f"decrypted_mobile={plain_mobile}")
+            print(f"decrypted_wechat={plain_wechat}")
+            print(f"masked_mobile={mask_mobile(plain_mobile)}")
             failures += 0 if "13800138000" not in token else 1
             failures += 0 if token.startswith("gAAAAA") else 1
+
+            session.execute(
+                text(
+                    "UPDATE membership_application "
+                    "SET mobile = wechat_id, wechat_id = mobile "
+                    "WHERE wechat_id IS NOT NULL"
+                )
+            )
+            session.expire_all()
+            swapped_rejected = False
+            try:
+                session.execute(select(MembershipApplication.mobile)).scalars().all()
+            except ValueError:
+                swapped_rejected = True
+            print(f"swapped_token_rejected={swapped_rejected}")
+            failures += 0 if swapped_rejected else 1
+            session.rollback()
 
         print(f"failures={failures}")
         return 1 if failures else 0

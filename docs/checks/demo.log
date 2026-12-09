@@ -1,10 +1,11 @@
 schema=clawhunt_3077_demo migrated=ok
-first   no=MA202612090001 status=submitted
-second  no=MA202612090002 status=duplicate
-third   no=MA202612090003 status=submitted
-raw_mobile_prefix=gAAAAA raw_mobile_len=100
+first   no=MA202612100001 status=submitted
+second  no=MA202612100002 status=duplicate
+third   no=MA202612100003 status=submitted
+raw_mobile_prefix=gAAAAA raw_mobile_len=120
 plaintext_visible_in_column=False
 decrypted_mobile=13800138000
 decrypted_wechat=demo_contact
 masked_mobile=138****8000
+swapped_token_rejected=True
 failures=0

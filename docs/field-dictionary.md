@@ -36,9 +36,9 @@
 | `founded_year` | `smallint` | 是 | 成立年份，1900–2100 |
 | `contact_name` | `varchar(64)` | 否 | 联系人姓名 |
 | `contact_title` | `varchar(64)` | 是 | 联系人职务 |
-| `mobile` | `text` | 否 | 手机号，**Fernet 密文**；明文在写入前由 `EncryptedText` 加密，读取时解密；原文不落库 |
+| `mobile` | `text` | 否 | 手机号，**Fernet 密文**；明文带 `mobile:` 前缀后由 `EncryptedText` 加密，读取时校验前缀并解密；原文不落库 |
 | `mobile_hash` | `varchar(64)` | 否 | `HMAC-SHA256(MEMBERSHIP_HASH_KEY, 规范化手机号)` 的 64 位小写十六进制，用于去重与检索，不可逆 |
-| `wechat_id` | `text` | 是 | 微信号，**Fernet 密文**，可空；空值保持 `NULL` 而不是空串密文 |
+| `wechat_id` | `text` | 是 | 微信号，**Fernet 密文**，可空；明文带 `wechat_id:` 前缀，跨列复制会被拒绝；空值保持 `NULL` 而不是空串密文 |
 | `interest_types` | `varchar(32)[]` | 否 | 意向多选：`office_space`、`resource_matching`、`events`、`academy`、`services`；1–5 个且不重复，`CHECK` 用 `<@` 限定取值域 |
 | `expected_seats` | `smallint` | 是 | 预计工位数，1–9999 |
 | `expected_move_in_month` | `varchar(7)` | 是 | 预计入驻月份 `YYYY-MM`，月份 01–12 |

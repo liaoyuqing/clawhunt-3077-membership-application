@@ -4,12 +4,12 @@ url=https://codeload.github.com/liaoyuqing/clawhunt-3077-membership-application/
 file_count=50
 
 ## 关键文件 sha256（前 16 位）
-app/models/application.py  68f0023723aac6fc  5129
-app/models/types.py  f4203b1c06e523ea  914
+app/models/application.py  8ec19fb7cd1cdcb0  5152
+app/models/types.py  b915695cf1c507a8  1828
 alembic/versions/0001_membership_application.py  f370543efecbd40a  6275
-app/domain/credit_code.py  ebe1191dc93f1e71  2927
+app/domain/credit_code.py  816c7d46a29ee949  2921
 app/domain/dedupe.py  d01949d51c779d43  1209
-docs/field-dictionary.md  9a964110de5ac07a  5691
+docs/field-dictionary.md  73f222afdb815c76  5776
 
 ## 文件清单
 .gitattributes

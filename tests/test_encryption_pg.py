@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 
+import pytest
 from sqlalchemy import select, text
 
 from app.crypto import get_field_cipher, hash_mobile
@@ -33,13 +34,23 @@ def test_raw_mobile_and_wechat_columns_are_ciphertext(session) -> None:
     assert len(raw.mobile) >= 100
 
     cipher = get_field_cipher()
-    assert cipher.decrypt(raw.mobile) == mobile_plain
-    assert cipher.decrypt(raw.wechat_id) == wechat_plain
+    assert cipher.decrypt(raw.mobile) == f"mobile:{mobile_plain}"
+    assert cipher.decrypt(raw.wechat_id) == f"wechat_id:{wechat_plain}"
 
     session.expire_all()
     loaded = session.get(MembershipApplication, application.id)
     assert loaded.mobile == mobile_plain
     assert loaded.wechat_id == wechat_plain
+
+
+def test_ciphertext_cannot_be_swapped_between_columns(session) -> None:
+    _submit(session)
+    session.execute(
+        text("UPDATE membership_application SET mobile = wechat_id, wechat_id = mobile")
+    )
+    session.expire_all()
+    with pytest.raises(ValueError, match="bound to a different column"):
+        session.execute(select(MembershipApplication.mobile)).scalars().all()
 
 
 def test_mobile_hash_is_a_keyed_digest(session) -> None:

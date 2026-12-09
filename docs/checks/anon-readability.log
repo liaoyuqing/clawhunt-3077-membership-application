@@ -1,0 +1,64 @@
+# 匿名读取校验（codeload，无凭据）
+
+time_utc=2026-12-09T16:12:18Z
+url=https://codeload.github.com/liaoyuqing/clawhunt-3077-membership-application/tar.gz/refs/heads/main
+http_status=200
+archive_bytes=28658
+file_count=46
+note=本日志随后作为新增文件提交；下列文件哈希在最终提交中保持不变。
+
+## 关键文件 sha256（前 16 位）
+app/models/application.py  68f0023723aac6fc  5129
+app/models/types.py  f4203b1c06e523ea  914
+alembic/versions/0001_membership_application.py  f370543efecbd40a  6275
+app/domain/credit_code.py  ebe1191dc93f1e71  2927
+app/domain/dedupe.py  d01949d51c779d43  1209
+docs/field-dictionary.md  9a964110de5ac07a  5691
+
+## 文件清单
+.gitignore
+README.md
+alembic/env.py
+alembic/script.py.mako
+alembic/versions/0001_membership_application.py
+alembic.ini
+app/__init__.py
+app/config.py
+app/crypto.py
+app/db.py
+app/domain/__init__.py
+app/domain/company_name.py
+app/domain/credit_code.py
+app/domain/dedupe.py
+app/domain/enums.py
+app/main.py
+app/models/__init__.py
+app/models/application.py
+app/models/base.py
+app/models/sequence.py
+app/models/types.py
+app/schemas.py
+app/services/__init__.py
+app/services/application_no.py
+app/services/applications.py
+docs/checks/credit-code-samples.log
+docs/checks/demo.log
+docs/checks/pytest.log
+docs/field-dictionary.md
+pytest.ini
+requirements-dev.txt
+requirements.txt
+scripts/credit_code_samples.py
+scripts/verify_demo.py
+tests/__init__.py
+tests/conftest.py
+tests/helpers.py
+tests/test_api.py
+tests/test_application_no.py
+tests/test_company_name.py
+tests/test_credit_code.py
+tests/test_dedupe_key.py
+tests/test_encryption_pg.py
+tests/test_field_dictionary.py
+tests/test_migration.py
+tests/test_model_schema.py

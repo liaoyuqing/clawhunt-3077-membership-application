@@ -16,8 +16,8 @@
 | 变量 | 必填 | 说明 |
 | --- | --- | --- |
 | `MEMBERSHIP_DATABASE_URL` | 是 | SQLAlchemy URL，例如 `postgresql+psycopg://user:pass@host:5432/db` |
-| `MEMBERSHIP_FIELD_KEY` | 是 | Fernet 密钥（`Fernet.generate_key()` 的 44 字符 base64），用于手机号/微信加密 |
-| `MEMBERSHIP_HASH_KEY` | 是 | 至少 32 字符的随机串，用于手机号 HMAC；更换后历史 `mobile_hash` 失效 |
+| `MEMBERSHIP_FIELD_KEYS` | 是 | 逗号分隔的 Fernet 密钥环（每项为 `Fernet.generate_key()` 的 44 字符 base64）；第一项加密，全部可解密，用于手机号/微信加密。旧名 `MEMBERSHIP_FIELD_KEY` 仍兼容 |
+| `MEMBERSHIP_HASH_KEYS` | 是 | 逗号分隔的 HMAC 密钥环，第一项用于 `mobile_hash`；旧名 `MEMBERSHIP_HASH_KEY` 仍兼容 |
 | `MEMBERSHIP_DB_SCHEMA` | 否 | 默认为 `public`，测试与演示使用独立 schema |
 | `MEMBERSHIP_DB_ECHO` | 否 | 设为 `1` 打印 SQL |
 
@@ -47,7 +47,7 @@ app/
   main.py                FastAPI 应用
 alembic/                 迁移脚本
 docs/field-dictionary.md 字段字典
-scripts/                 信用代码样例与端到端演示
+scripts/                 信用代码样例、端到端演示、密钥轮换重加密
 tests/                   pytest 用例
 ```
 
@@ -58,8 +58,8 @@ python -m venv .venv
 . .venv/bin/activate            # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 export MEMBERSHIP_DATABASE_URL='postgresql+psycopg://user:pass@<host>:5432/membership'
-export MEMBERSHIP_FIELD_KEY="$(python -c 'from cryptography.fernet import Fernet;print(Fernet.generate_key().decode())')"
-export MEMBERSHIP_HASH_KEY="$(python -c 'import secrets;print(secrets.token_hex(32))')"
+export MEMBERSHIP_FIELD_KEYS="$(python -c 'from cryptography.fernet import Fernet;print(Fernet.generate_key().decode())')"
+export MEMBERSHIP_HASH_KEYS="$(python -c 'import secrets;print(secrets.token_hex(32))')"
 alembic upgrade head
 ```
 
@@ -103,11 +103,14 @@ curl -s -X POST http://<host>:8000/api/v1/membership/applications \
 
 ```bash
 export MEMBERSHIP_DATABASE_URL='postgresql+psycopg://user:pass@<host>:5432/membership'
-pytest -q
+pytest
 ```
 
-覆盖：信用代码 3 正 3 反、企业名四种写法归一、去重键稳定性、原始列密文、手机号 HMAC、
-申请号格式/递增/8 并发/9999 边界、模型与迁移一致性、API 契约、迁移升降级、字段字典完整性。
+（`pytest.ini` 已带 `-q`；再加一次 `-q` 会连汇总行一起省略。）
+
+覆盖：信用代码 3 正 3 反、企业名四种写法与全角/半角括号归一、去重键稳定性、原始列密文、
+手机号 HMAC 与版本前缀、密钥环轮换、申请号格式/递增/8 并发/9999 边界、模型与迁移一致性、
+API 契约、迁移升降级、字段字典完整性；本机 PG16 实测 `63 passed`。
 
 ## 7. 安全说明
 
@@ -117,6 +120,11 @@ pytest -q
   的 token 复制到另一列会被拒绝（`ValueError`），防止跨列挪用。
 - 读回侧不信任库里的值：不是 `gAAAAA` 开头、解密失败或前缀不符，一律抛 `ValueError`；
   写入侧类型错误直接上抛，不会把明文当密文落库。
+- `mobile` / `wechat_id` 可用密钥环轮换：把新密钥放在 `MEMBERSHIP_FIELD_KEYS` 最前，
+  重启后新写入即用新密钥，历史密文仍能从环内旧密钥解密；随后运行
+  `python scripts/rotate_keys.py` 把这些行重加密，再移除旧密钥。`mobile_hash` 的
+  `v1:` 前缀标明算法版本，轮换 `MEMBERSHIP_HASH_KEYS` 后必须重跑同一脚本重建
+  `mobile_hash` 与 `dedupe_key`，否则新旧行无法互相去重。
 - `mobile_hash` 为独立密钥的 HMAC-SHA256，未持有密钥时无法离线预计算；同一号码稳定，
   可用于去重。若摘要密钥泄露，手机号空间（约 1.3e9）可被穷举，处置是立即轮换并整列
   重建——这是为稳定去重接受的代价。

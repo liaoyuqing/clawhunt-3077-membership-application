@@ -21,7 +21,7 @@ from app.services.applications import MembershipApplicationService, SubmissionCo
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     resolved = settings or Settings.from_env()
-    configure_security(resolved.field_key, resolved.hash_key)
+    configure_security(resolved.field_keys, resolved.hash_keys)
 
     app = FastAPI(
         title="Membership Application Intake",

@@ -37,7 +37,7 @@
 | `contact_name` | `varchar(64)` | 否 | 联系人姓名 |
 | `contact_title` | `varchar(64)` | 是 | 联系人职务 |
 | `mobile` | `text` | 否 | 手机号，**Fernet 密文**；明文带 `mobile:` 前缀后由 `EncryptedText` 加密，读取时校验 token 前缀与前缀并解密，非 Fernet 值拒绝加载；原文不落库 |
-| `mobile_hash` | `varchar(64)` | 否 | `HMAC-SHA256(MEMBERSHIP_HASH_KEY, 规范化手机号)` 的 64 位小写十六进制，用于去重与检索，不可逆 |
+| `mobile_hash` | `varchar(80)` | 否 | `v1:` + `HMAC-SHA256(MEMBERSHIP_HASH_KEYS[0], 规范化手机号)` 的 64 位小写十六进制，用于去重与检索，不可逆；版本前缀使摘要算法可升级 |
 | `wechat_id` | `text` | 是 | 微信号，**Fernet 密文**，可空；明文带 `wechat_id:` 前缀，跨列复制会被拒绝；空值保持 `NULL` 而不是空串密文 |
 | `interest_types` | `varchar(32)[]` | 否 | 意向多选：`office_space`、`resource_matching`、`events`、`academy`、`services`；1–5 个且不重复，`CHECK` 用 `<@` 限定取值域 |
 | `expected_seats` | `smallint` | 是 | 预计工位数，1–9999 |
@@ -67,7 +67,7 @@
 
 ## 去重规则
 
-1. 手机号先规范化（去空格、短横线、`+86` 前缀），再做 HMAC 得到 `mobile_hash`。
+1. 手机号先规范化（去空格、短横线、`+86` 前缀），再做 HMAC 得到 `v1:<64 位 hex>` 形式的 `mobile_hash`。
 2. 企业标识：有信用代码用 `UCC:<18 位大写代码>`；没有则用 `NAME:<规范化企业名>`。
 3. `dedupe_key = sha256(f"{mobile_hash}|{company_key}")`。
 4. 提交时若存在同 `dedupe_key`、状态不是 `withdrawn`、且未软删除的记录，新记录状态置为

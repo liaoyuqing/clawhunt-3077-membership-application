@@ -50,7 +50,7 @@ def upgrade() -> None:
         sa.Column("contact_name", sa.String(length=64), nullable=False),
         sa.Column("contact_title", sa.String(length=64), nullable=True),
         sa.Column("mobile", sa.Text(), nullable=False),
-        sa.Column("mobile_hash", sa.String(length=64), nullable=False),
+        sa.Column("mobile_hash", sa.String(length=80), nullable=False),
         sa.Column("wechat_id", sa.Text(), nullable=True),
         sa.Column("interest_types", postgresql.ARRAY(sa.String(length=32)), nullable=False),
         sa.Column("expected_seats", sa.SmallInteger(), nullable=True),
@@ -100,7 +100,7 @@ def upgrade() -> None:
             name="ck_ma_status",
         ),
         sa.CheckConstraint(r"dedupe_key ~ '^[0-9a-f]{64}$'", name="ck_ma_dedupe_key_format"),
-        sa.CheckConstraint(r"mobile_hash ~ '^[0-9a-f]{64}$'", name="ck_ma_mobile_hash_format"),
+        sa.CheckConstraint(r"mobile_hash ~ '^v1:[0-9a-f]{64}$'", name="ck_ma_mobile_hash_format"),
     )
 
     op.create_index("uq_ma_application_no", "membership_application", ["application_no"], unique=True)

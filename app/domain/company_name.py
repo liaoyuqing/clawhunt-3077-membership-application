@@ -14,7 +14,22 @@ import unicodedata
 
 COMPANY_NAME_MAX_LENGTH = 200
 _WHITESPACE = re.compile(r"\s+", re.UNICODE)
-_BRACKET_MAP = str.maketrans({"（": "(", "）": ")", "﹙": "(", "﹚": ")"})
+# NFKC already folds the common full-width forms; the explicit table keeps the
+# rule stable for presentation forms that NFKC leaves alone (for example 【】).
+_BRACKET_MAP = str.maketrans(
+    {
+        "（": "(",
+        "）": ")",
+        "［": "[",
+        "］": "]",
+        "｛": "{",
+        "｝": "}",
+        "【": "[",
+        "】": "]",
+        "﹙": "(",
+        "﹚": ")",
+    }
+)
 
 
 class CompanyNameError(ValueError):

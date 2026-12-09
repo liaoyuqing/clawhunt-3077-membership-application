@@ -31,7 +31,7 @@ class MembershipApplication(UnifiedBusinessColumns, Base):
     contact_name: Mapped[str] = mapped_column(sa.String(64), nullable=False)
     contact_title: Mapped[str | None] = mapped_column(sa.String(64), nullable=True)
     mobile: Mapped[str] = mapped_column(EncryptedText("mobile"), nullable=False)
-    mobile_hash: Mapped[str] = mapped_column(sa.String(64), nullable=False)
+    mobile_hash: Mapped[str] = mapped_column(sa.String(80), nullable=False)
     wechat_id: Mapped[str | None] = mapped_column(EncryptedText("wechat_id"), nullable=True)
     interest_types: Mapped[list[str]] = mapped_column(ARRAY(sa.String(32)), nullable=False)
     expected_seats: Mapped[int | None] = mapped_column(sa.SmallInteger, nullable=True)
@@ -80,7 +80,7 @@ class MembershipApplication(UnifiedBusinessColumns, Base):
         ),
         sa.CheckConstraint(f"status IN ({_STATUSES})", name="ck_ma_status"),
         sa.CheckConstraint(r"dedupe_key ~ '^[0-9a-f]{64}$'", name="ck_ma_dedupe_key_format"),
-        sa.CheckConstraint(r"mobile_hash ~ '^[0-9a-f]{64}$'", name="ck_ma_mobile_hash_format"),
+        sa.CheckConstraint(r"mobile_hash ~ '^v1:[0-9a-f]{64}$'", name="ck_ma_mobile_hash_format"),
         sa.Index("uq_ma_application_no", "application_no", unique=True),
         sa.Index("ix_ma_mobile_hash", "mobile_hash"),
         sa.Index("ix_ma_dedupe_key", "dedupe_key"),

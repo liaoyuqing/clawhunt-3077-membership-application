@@ -1,7 +1,8 @@
 """Runtime configuration, read from the process environment only.
 
 No secret has a default value: a missing variable stops the process instead of
-silently falling back to a well-known key.
+silently falling back to a well-known key. Key variables accept a comma
+separated key ring; the first key encrypts, every key decrypts.
 """
 
 from __future__ import annotations
@@ -15,12 +16,6 @@ class ConfigurationError(RuntimeError):
     """A required environment variable is missing or malformed."""
 
 
-REQUIRED_VARIABLES = (
-    "MEMBERSHIP_DATABASE_URL",
-    "MEMBERSHIP_FIELD_KEY",
-    "MEMBERSHIP_HASH_KEY",
-)
-
 SCHEMA_PATTERN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,62}$")
 
 
@@ -29,6 +24,18 @@ def _read(name: str) -> str:
     if not value:
         raise ConfigurationError(f"environment variable {name} is required")
     return value
+
+
+def _read_keyring(primary: str, legacy: str) -> tuple[str, ...]:
+    for name in (primary, legacy):
+        raw = os.environ.get(name, "").strip()
+        if not raw:
+            continue
+        keys = tuple(key.strip() for key in raw.split(",") if key.strip())
+        if not keys:
+            raise ConfigurationError(f"environment variable {name} is empty")
+        return keys
+    raise ConfigurationError(f"environment variable {primary} (or {legacy}) is required")
 
 
 def database_url_from_env() -> str:
@@ -50,18 +57,23 @@ def schema_from_env() -> str:
 @dataclass(frozen=True)
 class Settings:
     database_url: str
-    field_key: str
-    hash_key: str
+    field_keys: tuple[str, ...]
+    hash_keys: tuple[str, ...]
     db_schema: str = "public"
+
+    @property
+    def field_key(self) -> str:
+        return self.field_keys[0]
+
+    @property
+    def hash_key(self) -> str:
+        return self.hash_keys[0]
 
     @classmethod
     def from_env(cls) -> "Settings":
-        missing = [name for name in REQUIRED_VARIABLES if not os.environ.get(name, "").strip()]
-        if missing:
-            raise ConfigurationError("missing environment variable(s): " + ", ".join(missing))
         return cls(
             database_url=database_url_from_env(),
-            field_key=_read("MEMBERSHIP_FIELD_KEY"),
-            hash_key=_read("MEMBERSHIP_HASH_KEY"),
+            field_keys=_read_keyring("MEMBERSHIP_FIELD_KEYS", "MEMBERSHIP_FIELD_KEY"),
+            hash_keys=_read_keyring("MEMBERSHIP_HASH_KEYS", "MEMBERSHIP_HASH_KEY"),
             db_schema=schema_from_env(),
         )

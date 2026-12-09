@@ -13,7 +13,7 @@ from app.models.application import MembershipApplication
 from app.services.applications import MembershipApplicationService
 from tests.helpers import CONTEXT, make_payload
 
-HEX64 = re.compile(r"^[0-9a-f]{64}$")
+HASH_PATTERN = re.compile(r"^v1:[0-9a-f]{64}$")
 
 
 def _submit(session, **overrides):
@@ -88,7 +88,7 @@ def test_failed_bind_never_stores_plaintext(session) -> None:
 def test_mobile_hash_is_a_keyed_digest(session) -> None:
     _submit(session)
     raw = session.execute(text("SELECT mobile_hash FROM membership_application")).scalar_one()
-    assert HEX64.match(raw)
+    assert HASH_PATTERN.match(raw)
     assert raw == hash_mobile("13800138000")
     assert raw != "13800138000"
 

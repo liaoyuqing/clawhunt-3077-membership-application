@@ -17,6 +17,17 @@ def test_full_width_ascii_is_folded() -> None:
     assert normalize_company_name("ＡＢＣ（上海）有限公司") == "ABC(上海)有限公司"
 
 
+def test_bracket_families_are_folded_to_ascii() -> None:
+    cases = [
+        ("（杭州）星桥科技", "(杭州)星桥科技"),
+        ("［甲］乙科技", "[甲]乙科技"),
+        ("｛丙｝丁科技", "{丙}丁科技"),
+        ("【戊】己科技", "[戊]己科技"),
+    ]
+    for full, half in cases:
+        assert normalize_company_name(full) == normalize_company_name(half)
+
+
 def test_ascii_letters_are_uppercased() -> None:
     assert normalize_company_name("acme 科技") == "ACME科技"
 
